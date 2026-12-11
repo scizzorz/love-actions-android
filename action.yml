@@ -157,6 +157,8 @@ runs:
       with:
         distribution: temurin
         java-version: "17"
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v6
     - name: Checkout love-android
       uses: actions/checkout@v6
       with:
@@ -268,14 +270,10 @@ runs:
         key: ndk-25.2.9519653
 
     - name: Build package (debug APK)
-      uses: burrunan/gradle-cache-action@v3
       if: "${{ inputs.build-debug-apk == 'true' }}"
-      with:
-        arguments: assembleEmbedNoRecordDebug
-        build-root-directory: ${{ inputs.love-actions-folder }}/love-android
-        concurrent: true
-        gradle-build-scan-report: false
-        gradle-distribution-sha-256-sum-warning: false
+      shell: bash
+      working-directory: ${{ inputs.love-actions-folder }}/love-android
+      run: ./gradlew --parallel assembleEmbedNoRecordDebug
     - name: Rename package (debug APK)
       if: "${{ inputs.build-debug-apk == 'true' }}"
       shell: bash
@@ -288,15 +286,10 @@ runs:
       run: |
         echo "${{ inputs.keystore-base64 }}" | base64 -d > ${{ inputs.love-actions-folder }}/love-android/app/android.keystore
     - name: Build package (release APK)
-      uses: burrunan/gradle-cache-action@v3
       if: "${{ inputs.build-release-apk == 'true' && inputs.keystore-alias != '' && inputs.keystore-base64 != '' && inputs.keystore-key-password != '' && inputs.keystore-store-password != '' }}"
-      with:
-        arguments: assembleEmbedNoRecordRelease
-        build-root-directory: ${{ inputs.love-actions-folder }}/love-android
-        concurrent: true
-        gradle-build-scan-report: false
-        gradle-distribution-sha-256-sum-warning: false
-        execution-only-caches: true
+      shell: bash
+      working-directory: ${{ inputs.love-actions-folder }}/love-android
+      run: ./gradlew --parallel assembleEmbedNoRecordRelease
     - name: Rename package (release APK)
       if: "${{ inputs.build-release-apk == 'true' && inputs.keystore-alias != '' && inputs.keystore-base64 != '' && inputs.keystore-key-password != '' && inputs.keystore-store-password != '' }}"
       shell: bash
@@ -308,15 +301,10 @@ runs:
       run: |
         echo "${{ inputs.keystore-base64 }}" | base64 -d > ${{ inputs.love-actions-folder }}/love-android/app/android.keystore
     - name: Build package (release AAB)
-      uses: burrunan/gradle-cache-action@v3
       if: "${{ inputs.build-release-aab == 'true' && inputs.keystore-alias != '' && inputs.keystore-base64 != '' && inputs.keystore-key-password != '' && inputs.keystore-store-password != '' }}"
-      with:
-        arguments: bundleEmbedNoRecordRelease
-        build-root-directory: ${{ inputs.love-actions-folder }}/love-android
-        concurrent: true
-        gradle-build-scan-report: false
-        gradle-distribution-sha-256-sum-warning: false
-        execution-only-caches: true
+      shell: bash
+      working-directory: ${{ inputs.love-actions-folder }}/love-android
+      run: ./gradlew --parallel bundleEmbedNoRecordRelease
     - name: Rename package (release AAB)
       if: "${{ inputs.build-release-aab == 'true' && inputs.keystore-alias != '' && inputs.keystore-base64 != '' && inputs.keystore-key-password != '' && inputs.keystore-store-password != '' }}"
       shell: bash
