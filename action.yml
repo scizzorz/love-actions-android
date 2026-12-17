@@ -177,8 +177,8 @@ runs:
       if: "${{ inputs.love-patch != '' }}"
       shell: bash
       run: |
-        cp ${{ inputs.love-patch }} ${{ inputs.love-actions-folder }}/love-android//love/src/jni/love/love.patch
-        cd ${{ inputs.love-actions-folder }}/love-android/love/src/jni/love
+        cp ${{ inputs.love-patch }} ${{ inputs.love-actions-folder }}/love-android/app/src/main/cpp/love/love.patch
+        cd ${{ inputs.love-actions-folder }}/love-android/app/src/main/cpp/love/
         git apply ./love.patch
     - name: Copy resources
       shell: bash
